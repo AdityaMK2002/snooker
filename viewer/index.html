@@ -8,6 +8,7 @@
 <main id="view"></main>
 
 <nav class="panel top-left">
+  <button id="find" class="gold">Find shot</button>
   <button id="openMenu">Test shots</button>
   <button id="reset">Reset table</button>
   <button id="replay" hidden>Put balls back</button>
@@ -17,6 +18,11 @@
   <button data-view="top" aria-pressed="false">Top</button>
   <button data-view="cue" aria-pressed="false">Cue</button>
 </nav>
+
+<aside id="shotList" class="panel shot-list" hidden>
+  <span class="label">Best shots</span>
+  <div id="shotRows"></div>
+</aside>
 
 <div id="shotControls">
   <div class="panel spin">

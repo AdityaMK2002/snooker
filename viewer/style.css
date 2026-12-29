@@ -85,6 +85,15 @@ dialog header { display: flex; justify-content: space-between; align-items: cent
 .card b { font-size: 30px; font-weight: 800; line-height: 1.05; }
 .card small { font-size: 18px; font-weight: 600; text-transform: none; }
 
+.shot-list { left: 18px; top: 100px; width: 204px; max-height: calc(100vh - 340px);
+             display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 16px; }
+#shotRows { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-bottom: 5px; }
+#shotRows button { flex: none; display: flex; flex-direction: column; align-items: flex-start;
+                   justify-content: center; padding: 6px 8px; text-transform: none;
+                   text-align: left; font-size: 17px; letter-spacing: 0; line-height: 1.15; }
+#shotRows small { font-size: 16px; font-weight: 600; color: var(--label); }
+button:disabled { filter: grayscale(0.7); cursor: default; }
+
 @media (max-width: 900px) {
   .dock { bottom: 228px; }
   #cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
