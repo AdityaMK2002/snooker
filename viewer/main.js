@@ -3,8 +3,9 @@ import * as THREE from "three";
 import { createBalls } from "./balls.js";
 import { $, createControls } from "./controls.js";
 import { createCue } from "./cue.js";
+import { createMenu } from "./menu.js";
 import { attachPointer } from "./pointer.js";
-import { PRESETS } from "./presets.js";
+import { resultText, showResult } from "./result.js";
 import { createScene } from "./scene.js";
 import { buildTable } from "./table.js";
 
@@ -23,21 +24,22 @@ let playing = null;                       // { shot, time }
 let waiting = false;
 let over = false;                         // a shot has ended with a ball gone
 
-const controls = createControls(0.5, () => {});
+const controls = createControls(0.5);
 const busy = () => waiting || playing !== null;
 const say = (text) => { $("message").textContent = text; };
+const stop = () => { $("shoot").disabled = false; };
 
 function setTable(next) {
   playing = null;
   over = false;
   positions = structuredClone(next);
   balls.place(positions);
+  showResult("");
   say("");
 }
 
 async function shoot() {
-  if (busy()) return;
-  if (over) return say("Put the balls back first.");
+  if (busy() || over) return;
   waiting = true;
   try {
     const reply = await fetch("/shot", {
@@ -48,6 +50,8 @@ async function shoot() {
     say("");
     before = structuredClone(positions);
     playing = { shot, time: 0 };
+    $("shoot").disabled = true;
+    $("replay").hidden = false;
   } catch {
     say("The server is not answering.");
   } finally {
@@ -63,8 +67,7 @@ function finish(shot) {
     balls.meshes[name].visible = !gone.includes(name);
   }
   over = gone.length > 0;
-  say([...shot.potted.map((n) => `The ${n} is potted.`),
-       ...shot.offTable.map((n) => `The ${n} left the table.`)].join(" "));
+  showResult(resultText(shot));
 }
 
 attachPointer({
@@ -72,7 +75,7 @@ attachPointer({
   onAim([x, y]) {
     const [wx, wy] = positions.white;
     const degrees = THREE.MathUtils.radToDeg(Math.atan2(y - wy, x - wx));
-    $("aim").value = ((degrees + 360) % 360).toFixed(3);
+    controls.setAim(degrees);
   },
   onMove(name, [x, y]) {
     const r = layout.radius;
@@ -84,29 +87,46 @@ attachPointer({
   },
 });
 
-for (const name of Object.keys(PRESETS)) $("preset").add(new Option(name, name));
-$("preset").addEventListener("change", (event) => {
-  const preset = PRESETS[event.target.value];
-  event.target.blur();
-  if (!preset || waiting) return;
-  setTable({ white: preset.white, red: preset.red });
-  controls.set(preset);
+createMenu((shot) => {
+  if (waiting) return;
+  stop();
+  setTable({ white: shot.white, red: shot.red });
+  controls.set(shot);
 });
-for (const button of document.querySelectorAll("[data-view]")) {
-  button.addEventListener("click", () => view(button.dataset.view, balls.meshes.white.position, controls.read().aim));
+
+function look(name) {
+  view(name, balls.meshes.white.position, controls.read().aim);
+  for (const button of document.querySelectorAll("[data-view]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === name));
+  }
 }
-$("shoot").addEventListener("click", shoot);
-$("replay").addEventListener("click", () => setTable(before));
-$("reset").addEventListener("click", () => {
+for (const button of document.querySelectorAll("[data-view]")) {
+  button.addEventListener("click", () => look(button.dataset.view));
+}
+
+function reset() {
+  stop();
   setTable(START);
   controls.set(DEFAULT_SHOT);
-  $("preset").value = "";
-});
+  $("replay").hidden = true;
+}
+
+function replay() {
+  stop();
+  setTable(before);
+  $("replay").hidden = true;
+}
+
+$("shoot").addEventListener("click", shoot);
+$("reset").addEventListener("click", reset);
+$("resultReset").addEventListener("click", reset);
+$("replay").addEventListener("click", replay);
+$("again").addEventListener("click", replay);
 document.addEventListener("keydown", (event) => {
-  if (event.code === "Space") {
-    event.preventDefault();
-    shoot();
-  }
+  // A focused button or the open menu handles Space itself.
+  if (event.code !== "Space" || $("menu").open || event.target.closest("button")) return;
+  event.preventDefault();
+  shoot();
 });
 
 const clock = new THREE.Timer();
@@ -119,6 +139,7 @@ renderer.setAnimationLoop((now) => {
     if (playing.time >= playing.shot.duration) {
       finish(playing.shot);
       playing = null;
+      stop();
     }
   }
   const { aim, power, elevation, side, top } = controls.read();
@@ -130,6 +151,5 @@ renderer.setAnimationLoop((now) => {
   renderer.render(scene, camera);
 });
 
-setTable(START);
-controls.refresh();
-view("orbit");
+reset();
+look("orbit");

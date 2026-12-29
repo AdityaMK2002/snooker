@@ -7,7 +7,7 @@ from threading import Lock
 from sim import shot, table
 
 PAGE_DIR = Path(__file__).parent
-PAGE_TYPES = (".html", ".js", ".css")
+PAGE_TYPES = (".html", ".js", ".css", ".woff2")
 MAX_BODY = 10_000
 SHOT_FIELDS = ("white", "red", "aim", "power", "side", "top", "elevation")
 # The physics library is compiled on first use and is not built for threads.

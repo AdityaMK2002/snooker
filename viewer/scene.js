@@ -39,15 +39,16 @@ export function createScene(container) {
   function view(name, white, aim) {
     const narrow = Math.max(1, 1.8 / camera.aspect);
     if (name === "top") {
-      camera.position.set(0, 4.1 * narrow, 0.001);
+      // Smaller windows need more room for the panels at the sides.
+      camera.position.set(0, 4.1 * narrow * (narrow > 1 ? 1.2 : 1), 0.001);
       controls.target.set(0, 0, 0);
     } else if (name === "cue") {
       const direction = aimDirection(aim);
       camera.position.copy(white).addScaledVector(direction, -0.9).setY(0.42);
       controls.target.copy(white).addScaledVector(direction, 0.6);
     } else {
-      camera.position.set(-3.1, 2.1, 1.7).multiplyScalar(narrow);
-      controls.target.set(0, -0.15, 0);
+      camera.position.set(-3.1, 2.1, 1.7).multiplyScalar(narrow * 1.04);
+      controls.target.set(0, -0.42, 0);   // sits the table above the bottom panels
     }
     controls.update();
   }
