@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snooker</title>
+<style>
+  body { margin: 0; padding: 16px; background: #14181c; color: #e8e8e8;
+         font: 14px system-ui, sans-serif; }
+  #table { display: block; width: 100%; max-width: 1100px; cursor: crosshair; }
+  .controls { display: flex; flex-wrap: wrap; gap: 24px; align-items: center;
+              margin-top: 12px; }
+  label { display: flex; gap: 8px; align-items: center; }
+  input[type=number] { width: 90px; }
+  button { padding: 8px 18px; font-size: 14px; }
+  #tip { cursor: pointer; }
+  p { color: #9aa4ad; }
+</style>
+<canvas id="table"></canvas>
+<div class="controls">
+  <label>Aim° <input id="aim" type="number" step="0.001" value="0"></label>
+  <label>Power <input id="power" type="range" min="1" max="100" value="35">
+    <span id="powerText"></span></label>
+  <label>Strike point <canvas id="tip" width="80" height="80"></canvas></label>
+  <button id="shoot">Shoot</button>
+  <button id="replay">Put balls back</button>
+  <button id="reset">Reset table</button>
+  <span id="message"></span>
+</div>
+<p>Click the cloth to aim. Drag a ball to move it. Click the small white ball to set spin.
+   Space shoots.</p>
+<script src="table.js"></script>
+</html>

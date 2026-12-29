@@ -23,8 +23,12 @@ The rules are in [CLAUDE.md](CLAUDE.md).
 
 ## Run it
 
-Nothing to run yet.
+```bash
+python3 main.py
+```
+
+Tests: `python3 -m unittest`. Needs Python 3.11 or newer, no extra packages.
 
 ## Status
 
-Folders set up; no code yet.
+One white and one red can be shot in the browser. Next: the shot sweep.
