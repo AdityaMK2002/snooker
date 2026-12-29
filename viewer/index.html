@@ -3,30 +3,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Snooker</title>
-<style>
-  body { margin: 0; padding: 16px; background: #14181c; color: #e8e8e8;
-         font: 14px system-ui, sans-serif; }
-  #table { display: block; width: 100%; max-width: 1100px; cursor: crosshair; }
-  .controls { display: flex; flex-wrap: wrap; gap: 24px; align-items: center;
-              margin-top: 12px; }
-  label { display: flex; gap: 8px; align-items: center; }
-  input[type=number] { width: 90px; }
-  button { padding: 8px 18px; font-size: 14px; }
-  #tip { cursor: pointer; }
-  p { color: #9aa4ad; }
-</style>
-<canvas id="table"></canvas>
-<div class="controls">
-  <label>Aim° <input id="aim" type="number" step="0.001" value="0"></label>
-  <label>Power <input id="power" type="range" min="1" max="100" value="35">
-    <span id="powerText"></span></label>
-  <label>Strike point <canvas id="tip" width="80" height="80"></canvas></label>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports": {"three": "./vendor/three.module.js"}}</script>
+<main id="view"></main>
+<div class="panel">
+  <label>Aim° <input id="aim" type="number" step="0.001" value="90"></label>
+  <label>Power <input id="power" type="range" min="1" max="100" value="35"><span id="powerText"></span></label>
+  <label>Cue angle <input id="elevation" type="range" min="0" max="60" value="0"><span id="elevationText"></span></label>
+  <label>Strike point <canvas id="tip" width="76" height="76"></canvas></label>
   <button id="shoot">Shoot</button>
   <button id="replay">Put balls back</button>
-  <button id="reset">Reset table</button>
+  <button id="reset">Reset</button>
+</div>
+<div class="panel">
+  <span>View:</span>
+  <button data-view="orbit">Angle</button>
+  <button data-view="top">Top</button>
+  <button data-view="cue">Cue</button>
+  <label>Test shot <select id="preset"><option value="">choose…</option></select></label>
   <span id="message"></span>
 </div>
-<p>Click the cloth to aim. Drag a ball to move it. Click the small white ball to set spin.
-   Space shoots.</p>
-<script src="table.js"></script>
+<p>Click the cloth to aim. Drag a ball to move it. Drag elsewhere to turn the view, scroll to zoom. Space shoots.</p>
+<script type="module" src="main.js"></script>
 </html>

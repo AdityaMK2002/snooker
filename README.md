@@ -24,11 +24,15 @@ The rules are in [CLAUDE.md](CLAUDE.md).
 ## Run it
 
 ```bash
-python3 main.py
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python main.py
 ```
 
-Tests: `python3 -m unittest`. Needs Python 3.11 or newer, no extra packages.
+Tests: `.venv/bin/python -m unittest`. Needs Python 3.12 (`pooltool` does not
+support 3.15). The page uses a copy of [Three.js](viewer/vendor/LICENSE).
 
 ## Status
 
-One white and one red can be shot in the browser. Next: the shot sweep.
+One white and one red on a 3D table, with `pooltool` physics. Next: judging the
+test shots, then the shot sweep.
