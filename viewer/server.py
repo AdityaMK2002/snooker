@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
 
+from search.find import find_shots
 from sim import shot, table
 
 PAGE_DIR = Path(__file__).parent
@@ -17,6 +18,13 @@ _physics = Lock()
 def run_shot(request):
     with _physics:
         return shot.play(**{name: request[name] for name in SHOT_FIELDS})
+
+
+def run_find(request):
+    with _physics:
+        white, red = request["white"], request["red"]
+        shot.build(white, red, 0, 0.5)  # rejects impossible positions
+        return find_shots(white, red)
 
 
 def warm_up():
@@ -39,14 +47,15 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        if self.path != "/shot":
+        run = {"/shot": run_shot, "/find": run_find}.get(self.path)
+        if run is None:
             self.send_error(404)
             return
         try:
             size = int(self.headers.get("Content-Length", 0))
             if not 0 < size <= MAX_BODY:
                 raise ValueError("bad request size")
-            self._send(200, run_shot(json.loads(self.rfile.read(size))))
+            self._send(200, run(json.loads(self.rfile.read(size))))
         except (ValueError, KeyError, TypeError, IndexError) as error:
             self._send(400, {"error": str(error)})
 
