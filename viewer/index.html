@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snooker</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports": {"three": "./vendor/three.module.js"}}</script>
+<main id="view"></main>
+
+<nav class="panel top-left">
+  <button id="openMenu">Test shots</button>
+  <button id="reset">Reset table</button>
+  <button id="replay" hidden>Put balls back</button>
+</nav>
+<nav class="panel top-right" aria-label="Camera">
+  <button data-view="orbit" aria-pressed="true">Angle</button>
+  <button data-view="top" aria-pressed="false">Top</button>
+  <button data-view="cue" aria-pressed="false">Cue</button>
+</nav>
+
+<div id="shotControls">
+  <div class="panel spin">
+    <span class="label">Spin</span>
+    <canvas id="tip" width="264" height="264" role="img" aria-label="Strike point on the white"></canvas>
+    <span id="spinText"></span>
+  </div>
+  <div class="panel dock">
+    <div class="stepper">
+      <label class="label" for="aim">Aim °</label>
+      <div>
+        <button data-step="aim" data-by="-1" aria-label="Aim down">−</button>
+        <input id="aim" type="number" step="0.001" value="90">
+        <button data-step="aim" data-by="1" aria-label="Aim up">+</button>
+      </div>
+    </div>
+    <div class="stepper">
+      <label class="label" for="elevation">Cue angle °</label>
+      <div>
+        <button data-step="elevation" data-by="-1" aria-label="Cue angle down">−</button>
+        <input id="elevation" type="number" min="0" max="60" step="1" value="0">
+        <button data-step="elevation" data-by="1" aria-label="Cue angle up">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="panel power">
+    <label class="label" for="power">Power</label>
+    <div class="meter">
+      <div id="segments" aria-hidden="true"></div>
+      <input id="power" type="range" min="1" max="100" value="35">
+    </div>
+    <output id="powerText"></output>
+  </div>
+  <button id="shoot" class="shoot">Shoot</button>
+</div>
+
+<div id="result" class="panel result" hidden>
+  <h1 id="resultText"></h1>
+  <div>
+    <button id="again" class="gold">Play it again</button>
+    <button id="resultReset">Reset table</button>
+  </div>
+</div>
+<p id="message" class="toast" role="status"></p>
+
+<dialog id="menu" class="panel">
+  <header>
+    <h2>Test shots</h2>
+    <button id="closeMenu" aria-label="Close">✕</button>
+  </header>
+  <div id="cards"></div>
+</dialog>
+<script type="module" src="main.js"></script>
+</html>
