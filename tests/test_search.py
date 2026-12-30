@@ -36,9 +36,21 @@ class SearchTest(unittest.TestCase):
         angles = grid.around(np.array([[0.0, 1, 2]]), 0.002)[:, 0]
         np.testing.assert_allclose(angles, [359.998, 359.999, 0.0, 0.001, 0.002])
 
-    def test_finds_pots(self):
-        found = find_shots(WHITE, RED, step=0.2)
-        self.assertTrue(found["shots"])
+    def test_routes_are_ordered_simplest_first(self):
+        results = np.zeros((3, play.COLUMNS))
+        results[:, play.HIT] = [2, 1, 1]
+        results[1, play.RED_CUSHIONS] = 2
+        found, which = rank.routes(results, setup.world().pockets)
+        self.assertEqual([tuple(found[i][:2]) for i in which], [(1, 0), (0, 2), (0, 0)])
+        self.assertEqual(list(which), [2, 1, 0])
+
+    def test_straight_pots_come_first(self):
+        found = find_shots((0.75, 0.75), (0.95, 2.3), step=0.05)
+        first = [(s["pocket"], s["cushions"]) for s in found["shots"][:2]]
+        self.assertCountEqual(first, [("top left", 0), ("top right", 0)])
+        counts = [s["cushions"] for s in found["shots"]]
+        routes = {(s["pocket"], s["cushions"]) for s in found["shots"]}
+        self.assertEqual(len(routes), len(counts))
         self.assertEqual(len(found["fan"]), 720)
 
 

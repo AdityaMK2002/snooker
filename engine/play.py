@@ -9,8 +9,9 @@ from engine import detect, resolve
 
 MAX_EVENTS = 300
 # Columns of a result row.
-HIT, RED_POTTED, WHITE_POTTED, CUSHIONS_FIRST, WHITE_X, WHITE_Y, RED_X, RED_Y = range(8)
-COLUMNS = 8
+# HIT counts ball contacts; more than one means the white kissed the red again.
+HIT, RED_POTTED, WHITE_POTTED, CUSHIONS_FIRST, WHITE_X, WHITE_Y, RED_X, RED_Y, RED_CUSHIONS = range(9)
+COLUMNS = 9
 NOTHING, CHANGE, BALLS, LINE, ARC, POCKET = range(6)
 
 
@@ -97,7 +98,7 @@ def play_one(white, red, velocity, spin, w, out):
         if kind == CHANGE:
             state[who] = _changed(rvw[who], state[who], w)
         elif kind == BALLS:
-            out[HIT] = 1
+            out[HIT] += 1
             resolve.between_balls(rvw[0], rvw[1], w)
             for i in range(2):
                 state[i] = utils.final_ball_motion_state(rvw[i], w.R)
@@ -114,6 +115,8 @@ def play_one(white, red, velocity, spin, w, out):
             state[who] = utils.final_ball_motion_state(rvw[who], w.R)
             if who == 0 and out[HIT] == 0:
                 out[CUSHIONS_FIRST] += 1
+            elif who == 1:
+                out[RED_CUSHIONS] += 1
     out[WHITE_X], out[WHITE_Y] = rvw[0, 0, 0], rvw[0, 0, 1]
     out[RED_X], out[RED_Y] = rvw[1, 0, 0], rvw[1, 0, 1]
 

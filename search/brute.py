@@ -30,7 +30,7 @@ def check(white, red):
     results = search.run(coarse)
     from search.find import _near_misses
     near, _ = _near_misses(search.world, coarse, results)
-    found = np.concatenate([coarse[rank.is_good(results), 0], search.zoom(near)[:, 0]])
+    found = np.concatenate([coarse[rank.is_good(results), 0], search.zoom(near)[0][:, 0]])
     missed = [w for w in truth if not ((found >= w[0] - 5e-4) & (found <= w[1] + 5e-4)).any()]
     return truth, missed
 
