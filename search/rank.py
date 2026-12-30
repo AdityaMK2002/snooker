@@ -1,4 +1,8 @@
-"""Order pots by how much they forgive a slightly wrong angle or power."""
+"""Order pots simplest first.
+
+Forgiveness (how much a pot survives a slightly wrong angle or power) is only
+used to pick among pots that are equally simple.
+"""
 import numpy as np
 
 from engine import play
@@ -10,6 +14,20 @@ POWER_OFFSETS = (-0.02, -0.01, 0.0, 0.01, 0.02)
 def is_good(results):
     """The red goes in and the white stays on the table."""
     return (results[:, play.RED_POTTED] == 1) & (results[:, play.WHITE_POTTED] == 0)
+
+
+def routes(results, pockets):
+    """Group number of each pot by (kissed, cushions, pocket), simplest first.
+
+    Returns the distinct routes and, for each pot, which one it takes.
+    """
+    kissed = results[:, play.HIT] > 1
+    cushions = results[:, play.CUSHIONS_FIRST] + results[:, play.RED_CUSHIONS]
+    gaps = np.hypot(results[:, play.RED_X, None] - pockets[:, 0],
+                    results[:, play.RED_Y, None] - pockets[:, 1])
+    keys = np.column_stack([kissed, cushions, gaps.argmin(axis=1)]).astype(int)
+    found, which = np.unique(keys, axis=0, return_inverse=True)
+    return found, which.reshape(-1)
 
 
 def spread(shots, limit):
